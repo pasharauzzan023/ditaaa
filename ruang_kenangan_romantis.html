@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Kenangan Kita — Cerita & Momen Romantis</title>
+
+  <!-- Google Fonts: Cormorant Garamond untuk judul romantis, Plus Jakarta Sans untuk keterbacaan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: 'var(--brand-primary)',
+              secondary: 'var(--brand-secondary)',
+              accent: 'var(--brand-accent)',
+              bg: 'var(--brand-bg)',
+              surface: 'var(--brand-surface)',
+              text: 'var(--brand-text)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom CSS & Design Tokens -->
+  <style>
+    :root {
+      --brand-primary: #be185d;     /* Deep Rose */
+      --brand-secondary: #881337;   /* Burgundy Velvet */
+      --brand-accent: #fda4af;      /* Soft Blush Rose */
+      --brand-bg: #fff9fa;          /* Warm Ivory Rose */
+      --brand-surface: #ffffff;     /* Pure Cream White */
+      --brand-text: #2a1019;        /* Deep Espresso Plum */
+      --brand-muted: #6e4754;       /* Muted Mauve */
+      --brand-border: #f5d0dc;      /* Delicate Rose Border */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--brand-bg);
+      color: var(--brand-text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--brand-bg);
+      color: var(--brand-text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animasi kata per kata oleh GSAP */
+    .split-word-wrapper {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.08em;
+      margin-right: 0.24em;
+    }
+
+    .split-word-wrapper:last-child {
+      margin-right: 0;
+    }
+
+    .split-word {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Efek kartu Motion: masuk & hover halus */
+    .motion-card {
+      opacity: 0;
+      transform: translateY(34px) scale(0.985);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease;
+      will-change: transform, opacity;
+    }
+
+    .motion-card.is-in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (hover: hover) {
+      .motion-card.is-in-view:hover {
+        transform: translateY(-8px) scale(1.012);
+        box-shadow: 0 24px 48px -14px rgba(136, 19, 55, 0.18), 0 8px 20px -8px rgba(190, 24, 93, 0.12);
+        border-color: rgba(190, 24, 93, 0.45);
+      }
+    }
+
+    .motion-card:active {
+      transform: translateY(-3px) scale(0.995);
+    }
+
+    /* Glasstint lembut untuk kontrol mengambang */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--brand-border);
+    }
+
+    .hero-glass {
+      background: rgba(34, 8, 18, 0.46);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(253, 164, 175, 0.28);
+    }
+
+    /* Equalizer bars kecil untuk indikator musik aktif */
+    .eq-bar {
+      width: 3px;
+      border-radius: 999px;
+      background-color: currentColor;
+      transition: height 0.2s ease;
+    }
+
+    .is-playing .eq-bar-1 {
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .is-playing .eq-bar-2 {
+      animation: eqBounce 0.7s ease-in-out 0.15s infinite;
+    }
+    .is-playing .eq-bar-3 {
+      animation: eqBounce 1.05s ease-in-out 0.3s infinite;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 16px; }
+    }
+
+    /* Custom scrollbar lembut */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fff1f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e39bb1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #be185d;
+    }
+  </style>
+</head>
+<body class="selection:bg-rose-200 selection:text-rose-950">
+
+  <!-- ==================== FLOATING AUDIO & MUSIC BAR ==================== -->
+  <div
+    id="floating-music-widget"
+    class="fixed bottom-4 right-4 z-40 flex items-center gap-2 sm:gap-3 rounded-2xl px-3.5 py-2.5 glass-panel shadow-xl shadow-rose-950/10 text-[var(--brand-text)]"
+    role="region"
+    aria-label="Kontrol Musik Latar"
+  >
+    <button
+      id="toggle-music-btn"
+      type="button"
+      class="flex items-center gap-2.5 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-secondary)] text-white px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm"
+      aria-pressed="false"
+    >
+      <span id="music-eq" class="flex items-end gap-[2.5px] h-4 w-3.5 justify-center">
+        <span class="eq-bar eq-bar-1 h-[5px]"></span>
+        <span class="eq-bar eq-bar-2 h-[11px]"></span>
+        <span class="eq-bar eq-bar-3 h-[7px]"></span>
+      </span>
+      <span id="music-btn-label">Putar Musik</span>
+    </button>
+
+    <div class="hidden md:flex flex-col pr-1">
+      <span id="music-track-title" class="text-xs font-semibold text-[var(--brand-text)] leading-tight">
+        Senandung Senja (Synth)
+      </span>
+      <span id="music-status-text" class="text-[11px] text-[var(--brand-muted)] leading-tight">
+        Klik untuk mulai memutar
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 pl-1 border-l border-rose-200/80">
+      <label for="music-volume" class="sr-only">Volume Musik</label>
+      <span class="text-xs text-[var(--brand-muted)] select-none" aria-hidden="true">🔊</span>
+      <input
+        id="music-volume"
+        type="range"
+        min="0"
+        max="100"
+        value="45"
+        class="w-16 sm:w-20 accent-[var(--brand-primary)] cursor-pointer"
+      />
+    </div>
+
+    <button
+      id="open-music-settings-btn"
+      type="button"
+      title="Ganti Musik / File Audio / URL"
+      class="rounded-xl p-2 text-xs font-medium text-[var(--brand-secondary)] hover:bg-rose-100/80 transition cursor-pointer"
+      aria-label="Pengaturan Musik Latar"
+    >
+      🎵
+    </button>
+  </div>
+
+  <!-- Toast / Notifikasi Lembut -->
+  <div
+    id="toast-banner"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 rounded-full bg-rose-950 text-rose-50 px-5 py-2.5 text-xs sm:text-sm font-medium shadow-lg border border-rose-400/30"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- ==================== HERO SECTION WITH VANTA.JS NET ==================== -->
+  <header id="hero-section" class="relative min-h-[92vh] w-full flex flex-col justify-between overflow-hidden bg-[#220711] text-white">
+    <!-- Canvas / Container Vanta NET -->
+    <div id="vanta-bg" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Vignette lembut agar teks selalu kontras & mudah dibaca -->
+    <div
+      class="absolute inset-0 z-[1] pointer-events-none"
+      style="background: radial-gradient(circle at 50% 42%, rgba(34, 7, 17, 0.24) 0%, rgba(24, 5, 12, 0.72) 100%);"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-3 flex items-center justify-between gap-4">
+      <a href="#hero-section" class="flex items-center gap-2.5 group">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/20 border border-rose-300/35 text-rose-200 text-base group-hover:scale-105 transition">
+          ♥
+        </span>
+        <div>
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-white block leading-none">
+            Kita &amp; Waktu
+          </span>
+          <span class="text-[11px] text-rose-200/75 tracking-wider uppercase">
+            Arsip Kenangan
+          </span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm text-rose-100/85">
+        <a href="#cerita-singkat" class="hover:text-white transition">Cerita</a>
+        <a href="#galeri-kenangan" class="hover:text-white transition">Foto &amp; Video</a>
+        <a href="#panduan-dev" class="hover:text-white transition">VS Code &amp; GitHub</a>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="hero-music-quick-btn"
+          type="button"
+          class="hero-glass rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-100 hover:bg-rose-950/70 transition cursor-pointer flex items-center gap-2"
+        >
+          <span>♪</span>
+          <span id="hero-music-status">Musik: Off</span>
+        </button>
+
+        <button
+          id="open-love-letter-btn"
+          type="button"
+          class="rounded-full bg-rose-500 hover:bg-rose-400 text-white px-4 py-2 text-xs sm:text-sm font-semibold shadow-lg shadow-rose-950/40 transition cursor-pointer"
+        >
+          Surat Cinta
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Hero Content -->
+    <div class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-20 text-center flex flex-col items-center">
+      <div class="hero-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm text-rose-100 mb-6">
+        <span class="h-2 w-2 rounded-full bg-rose-300 animate-pulse"></span>
+        <span>Dibuat khusus untuk setiap tawa, cerita, dan langkah bersamamu</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[1.08] tracking-tight text-white mb-6">
+        Setiap Momen Bersamamu Selalu Layak <span id="hero-highlight-word" class="italic text-rose-100">Diabadikan</span>
+      </h1>
+
+      <p class="max-w-2xl text-base sm:text-lg text-rose-100/90 leading-relaxed mb-9">
+        Dari obrolan receh tengah malam, perjalanan singkat yang tak terencana, hingga tawa kecil di hari biasa—semuanya tersimpan hangat di satu ruang kecil milik kita.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+        <a
+          href="#galeri-kenangan"
+          class="rounded-full bg-white text-rose-950 hover:bg-rose-50 px-6 sm:px-7 py-3.5 text-sm sm:text-base font-semibold shadow-xl shadow-black/20 transition transform hover:-translate-y-0.5"
+        >
+          Jelajahi Kenangan Kita ↓
+        </a>
+
+        <button
+          id="open-add-memory-hero-btn"
+          type="button"
+          class="hero-glass text-white hover:bg-white/15 px-6 sm:px-7 py-3.5 rounded-full text-sm sm:text-base font-medium transition cursor-pointer"
+        >
+          + Tambah Foto / Video
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Subtle Scroll Hint -->
+    <div class="relative z-10 pb-6 text-center">
+      <a
+        href="#cerita-singkat"
+        class="inline-flex flex-col items-center gap-1 text-xs text-rose-200/75 hover:text-white transition"
+      >
+        <span>Gulir ke bawah perlahan</span>
+        <span class="text-sm">⌄</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main>
+    <!-- Section 1: Cerita Singkat / Kata Pembuka -->
+    <section id="cerita-singkat" class="max-w-5xl mx-auto px-5 sm:px-8 pt-20 sm:pt-28 pb-12">
+      <div class="rounded-3xl bg-[var(--brand-surface)] border border-[var(--brand-border)] p-7 sm:p-12 shadow-sm">
+        <p class="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--brand-primary)] mb-3">
+          Catatan Pembuka
+        </p>
+
+        <h2
+          data-gsap-heading
+          data-highlight-words="rumah,hangat"
+          data-highlight-color="rgba(253, 164, 175, 0.55)"
+          class="font-serif text-3xl sm:text-5xl font-semibold text-[var(--brand-text)] leading-tight mb-5"
+        >
+          Di tengah hari yang sibuk, kamu selalu menjadi rumah yang hangat
+        </h2>
+
+        <p class="text-[var(--brand-muted)] text-base sm:text-lg leading-relaxed max-w-3xl">
+          Halaman ini bukan sekadar kumpulan foto dan potongan video, melainkan pengingat bahwa hal-hal sederhana yang kita lewati berdua punya arti yang dalam. Kamu bisa memutar musik latar, melihat kenangan dalam tampilan penuh, atau menambahkan foto dan video terbaru kita kapan saja.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Galeri Foto & Video Kenangan -->
+    <section id="galeri-kenangan" class="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--brand-primary)] mb-2.5">
+            Galeri Kenangan
+          </p>
+          <h2
+            data-gsap-heading
+            data-highlight-words="kenangan,terindah"
+            data-highlight-color="rgba(251, 113, 133, 0.34)"
+            class="font-serif text-3xl sm:text-5xl font-semibold text-[var(--brand-text)] leading-tight"
+          >
+            Potret &amp; video kenangan terindah kita
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex rounded-full bg-rose-100/80 p-1 border border-rose-200/80" role="group" aria-label="Filter Kenangan">
+            <button
+              type="button"
+              data-filter="all"
+              class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold bg-[var(--brand-primary)] text-white transition cursor-pointer"
+            >
+              Semua
+            </button>
+            <button
+              type="button"
+              data-filter="photo"
+              class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-text)] transition cursor-pointer"
+            >
+              Foto
+            </button>
+            <button
+              type="button"
+              data-filter="video"
+              class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-text)] transition cursor-pointer"
+            >
+              Video
+            </button>
+          </div>
+
+          <button
+            id="open-add-memory-btn"
+            type="button"
+            class="rounded-full bg-[var(--brand-secondary)] hover:bg-[var(--brand-primary)] text-white px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm"
+          >
+            + Tambah Kenangan
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Kartu Kenangan -->
+      <div id="memories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Diisi secara dinamis oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- Section 3: Pesan Kecil & Janji -->
+    <section class="max-w-5xl mx-auto px-5 sm:px-8 py-10">
+      <div class="rounded-3xl bg-gradient-to-br from-rose-900 via-[#6b112c] to-rose-950 text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <p class="text-xs uppercase tracking-[0.2em] text-rose-200 font-semibold mb-3">
+            Untuk Hari-Hari Berikutnya
+          </p>
+          <h2
+            data-gsap-heading
+            data-highlight-words="bersamamu"
+            data-highlight-color="rgba(225, 29, 72, 0.55)"
+            class="font-serif text-3xl sm:text-4xl font-semibold leading-tight mb-4 text-white"
+          >
+            Masih banyak cerita baru yang ingin kutulis bersamamu
+          </h2>
+          <p class="text-rose-100/90 text-sm sm:text-base leading-relaxed mb-6">
+            Terima kasih sudah hadir, mendengarkan, dan membuat hari-hari biasa terasa jauh lebih berwarna. Klik tombol di bawah jika kamu ingin membaca surat kecil dariku.
+          </p>
+          <button
+            id="open-love-letter-section-btn"
+            type="button"
+            class="rounded-full bg-white text-rose-950 hover:bg-rose-100 px-6 py-3 text-sm font-semibold transition cursor-pointer"
+          >
+            Buka Surat Cinta 💌
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Panduan Menjalankan di VS Code & Fungsi GitHub -->
+    <section id="panduan-dev" class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-28">
+      <div class="rounded-3xl bg-[var(--brand-surface)] border border-[var(--brand-border)] p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--brand-primary)] mb-1.5">
+              Catatan Pengembang
+            </p>
+            <h2
+              data-gsap-heading
+              data-highlight-words="VS Code,GitHub"
+              data-highlight-color="rgba(253, 164, 175, 0.5)"
+              class="font-serif text-2xl sm:text-4xl font-semibold text-[var(--brand-text)]"
+            >
+              Menjalankan di VS Code &amp; Fungsi GitHub
+            </h2>
+          </div>
+
+          <button
+            id="toggle-dev-guide-btn"
+            type="button"
+            aria-expanded="true"
+            class="self-start sm:self-auto rounded-full border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[var(--brand-secondary)] px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Sembunyikan / Tampilkan Panduan
+          </button>
+        </div>
+
+        <div id="dev-guide-content" class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm leading-relaxed text-[var(--brand-muted)]">
+          <div class="rounded-2xl bg-rose-50/50 border border-rose-100 p-5 sm:p-6">
+            <h3 class="font-bold text-[var(--brand-text)] text-base mb-2.5">
+              1. Cara Menjalankan di VS Code
+            </h3>
+            <ol class="list-decimal list-inside space-y-2">
+              <li>Buat folder proyek baru (misalnya <code class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-900">web-kenangan</code>) lalu buka folder tersebut di <strong>VS Code</strong>.</li>
+              <li>Simpan kode ini sebagai <code class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-900">index.html</code> (sudah siap dibuka langsung di browser maupun lewat ekstensi <em>Live Server</em>).</li>
+              <li>Jika ingin mengembangkannya menjadi proyek <strong>Vite + React</strong> modular, buka terminal VS Code (<code class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-900">Ctrl + ~</code>), jalankan <code class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-900">npm create vite@latest</code>, instal <code class="px-1.5 py-0.5 rounded bg-white border border-rose-200 text-rose-900">gsap lenis motion rough-notation three vanta</code>, lalu pisahkan tiap bagian ke komponen masing-masing.</li>
+            </ol>
+          </div>
+
+          <div class="rounded-2xl bg-rose-50/50 border border-rose-100 p-5 sm:p-6">
+            <h3 class="font-bold text-[var(--brand-text)] text-base mb-2.5">
+              2. Fungsi GitHub untuk Proyek Ini
+            </h3>
+            <ul class="list-disc list-inside space-y-2">
+              <li><strong>Riwayat Versi Aman:</strong> Setiap kali Anda menambah fitur atau mengubah animasi, <em>commit</em> di Git menyimpan titik aman sehingga mudah kembali jika ada perubahan yang kurang pas.</li>
+              <li><strong>Cadangan Cloud:</strong> Kode proyek tersimpan aman di repositori GitHub Anda.</li>
+              <li><strong>Deployment Mudah:</strong> Repositori GitHub dapat dihubungkan ke layanan <em>hosting</em> statis/frontend (seperti GitHub Pages, Vercel, atau Netlify) agar situs bisa dibuka lewat tautan web.</li>
+              <li><strong>Privasi Media:</strong> Pertimbangkan menyimpan foto/video pribadi berukuran besar di penyimpanan terpisah atau menjaga repositori tetap <em>Private</em> jika berisi momen personal.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[var(--brand-border)] bg-white/80 py-8 px-5 sm:px-8 text-center text-xs sm:text-sm text-[var(--brand-muted)]">
+    <p class="font-serif text-lg text-[var(--brand-text)] mb-1">Dibuat dengan penuh sayang ♥</p>
+    <p>Vanta NET • Lenis Smooth Scroll • GSAP ScrollTrigger • Rough Notation • Motion • Web Audio Ambient</p>
+  </footer>
+
+  <!-- ==================== MODAL 1: LIGHTBOX FOTO & VIDEO ==================== -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="relative w-full max-w-3xl rounded-3xl bg-white text-[var(--brand-text)] overflow-hidden shadow-2xl border border-rose-200">
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-rose-100">
+        <div>
+          <span id="lightbox-date" class="text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)]"></span>
+          <h3 id="lightbox-title" class="font-serif text-2xl sm:text-3xl font-semibold text-[var(--brand-text)]"></h3>
+        </div>
+        <button
+          id="close-lightbox-btn"
+          type="button"
+          class="rounded-full h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold transition cursor-pointer"
+          aria-label="Tutup pratinjau kenangan"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="lightbox-media-container" class="bg-rose-950/95 flex items-center justify-center max-h-[62vh] overflow-hidden">
+        <!-- Media aktif dimasukkan di sini -->
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <p id="lightbox-caption" class="text-sm sm:text-base text-[var(--brand-muted)] leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: TAMBAH FOTO / VIDEO KENANGAN ==================== -->
+  <div
+    id="add-memory-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="add-memory-title"
+  >
+    <div class="w-full max-w-lg rounded-3xl bg-white text-[var(--brand-text)] p-6 sm:p-7 shadow-2xl border border-rose-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="add-memory-title" class="font-serif text-2xl sm:text-3xl font-semibold">
+          Tambah Kenangan Baru
+        </h3>
+        <button
+          id="close-add-memory-btn"
+          type="button"
+          class="rounded-full h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold transition cursor-pointer"
+          aria-label="Tutup form tambah kenangan"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="add-memory-form" class="space-y-4 text-sm">
+        <div>
+          <label for="memory-title-input" class="block font-semibold mb-1">Judul Momen</label>
+          <input
+            id="memory-title-input"
+            type="text"
+            required
+            placeholder="Contoh: Kopi Sore di Tepi Danau"
+            class="w-full rounded-xl border border-rose-200 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="memory-type-input" class="block font-semibold mb-1">Jenis Kenangan</label>
+            <select
+              id="memory-type-input"
+              class="w-full rounded-xl border border-rose-200 px-3.5 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
+            >
+              <option value="photo">Foto</option>
+              <option value="video">Video</option>
+            </select>
+          </div>
+          <div>
+            <label for="memory-date-input" class="block font-semibold mb-1">Tanggal / Keterangan Waktu</label>
+            <input
+              id="memory-date-input"
+              type="text"
+              placeholder="Contoh: 14 Februari 2026"
+              class="w-full rounded-xl border border-rose-200 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="memory-file-input" class="block font-semibold mb-1">
+            Pilih File Foto atau Video dari Perangkat
+          </label>
+          <input
+            id="memory-file-input"
+            type="file"
+            accept="image/*,video/*"
+            class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-rose-700 file:px-3 file:py-1.5 file:text-white file:font-semibold hover:file:bg-rose-800 cursor-pointer"
+          />
+          <p class="text-xs text-[var(--brand-muted)] mt-1">
+            Atau masukkan tautan gambar/video di bawah (jika tidak memilih file, kartu akan membuat ilustrasi/video visual otomatis).
+          </p>
+        </div>
+
+        <div>
+          <label for="memory-url-input" class="block font-semibold mb-1">URL Foto / Video (Opsional)</label>
+          <input
+            id="memory-url-input"
+            type="url"
+            placeholder="https://..."
+            class="w-full rounded-xl border border-rose-200 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-400"
+          />
+        </div>
+
+        <div>
+          <label for="memory-caption-input" class="block font-semibold mb-1">Cerita Singkat</label>
+          <textarea
+            id="memory-caption-input"
+            rows="3"
+            required
+            placeholder="Tuliskan rasa atau cerita kecil di balik momen ini..."
+            class="w-full rounded-xl border border-rose-200 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-400"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            id="cancel-add-memory-btn"
+            class="rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--brand-muted)] hover:bg-rose-50 transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-secondary)] text-white px-5 py-2.5 text-sm font-semibold transition cursor-pointer"
+          >
+            Simpan ke Galeri
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: PENGATURAN MUSIK LATAR ==================== -->
+  <div
+    id="music-settings-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="music-settings-title"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white text-[var(--brand-text)] p-6 shadow-2xl border border-rose-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="music-settings-title" class="font-serif text-2xl font-semibold">
+          Musik Latar Romantis
+        </h3>
+        <button
+          id="close-music-settings-btn"
+          type="button"
+          class="rounded-full h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold transition cursor-pointer"
+          aria-label="Tutup pengaturan musik"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-4">
+          <p class="font-semibold text-[var(--brand-text)] mb-1">Mode Bawaan (Tanpa Link Eksternal)</p>
+          <p class="text-xs text-[var(--brand-muted)] mb-3">
+            Menggunakan <em>Web Audio API ambient synth</em> bernuansa hangat sehingga selalu siap diputar tanpa risiko tautan mati.
+          </p>
+          <button
+            id="use-built-in-synth-btn"
+            type="button"
+            class="rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 px-3.5 py-2 text-xs font-semibold transition cursor-pointer"
+          >
+            Gunakan Synth Romantis Bawaan
+          </button>
+        </div>
+
+        <div>
+          <label for="custom-audio-file" class="block font-semibold mb-1">
+            Unggah File Lagu (.mp3 / .ogg / .wav) dari Perangkat
+          </label>
+          <input
+            id="custom-audio-file"
+            type="file"
+            accept="audio/*"
+            class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-rose-700 file:px-3 file:py-1.5 file:text-white file:font-semibold hover:file:bg-rose-800 cursor-pointer"
+          />
+        </div>
+
+        <div>
+          <label for="custom-audio-url" class="block font-semibold mb-1">Atau Masukkan Tautan Audio (URL)</label>
+          <div class="flex gap-2">
+            <input
+              id="custom-audio-url"
+              type="url"
+              placeholder="https://contoh.com/lagu-kita.mp3"
+              class="flex-1 rounded-xl border border-rose-200 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"
+            />
+            <button
+              id="apply-audio-url-btn"
+              type="button"
+              class="rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-secondary)] text-white px-4 py-2 text-xs font-semibold transition cursor-pointer"
+            >
+              Pakai
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SURAT CINTA ==================== -->
+  <div
+    id="love-letter-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="love-letter-title"
+  >
+    <div class="w-full max-w-xl rounded-3xl bg-[#fffdfd] text-[var(--brand-text)] p-7 sm:p-9 shadow-2xl border border-rose-200 relative">
+      <button
+        id="close-love-letter-btn"
+        type="button"
+        class="absolute top-5 right-5 rounded-full h-9 w-9 flex items-center justify-center bg-rose-50 hover:bg-rose-100 text-rose-900 font-bold transition cursor-pointer"
+        aria-label="Tutup surat cinta"
+      >
+        ✕
+      </button>
+
+      <p class="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--brand-primary)] mb-2">
+        Sepucuk Pesan Untukmu
+      </p>
+      <h3 id="love-letter-title" class="font-serif text-3xl sm:text-4xl font-semibold mb-5">
+        Untuk Kamu, yang Selalu Kujaga
+      </h3>
+
+      <div class="space-y-4 font-serif text-lg sm:text-xl leading-relaxed text-[#3b1522]">
+        <p>
+          Terima kasih sudah berjalan sejauh ini bersamaku. Di antara hari-hari yang kadang ramai dan melelahkan, kehadiranmu selalu membawa jeda yang menenangkan.
+        </p>
+        <p>
+          Setiap foto dan video di halaman ini hanyalah sebagian kecil dari cerita panjang kita. Aku menantikan lebih banyak perjalanan, tawa lepas, dan obrolan hangat di masa depan.
+        </p>
+        <p class="italic text-[var(--brand-primary)] font-semibold pt-1">
+          Dengan sayang, selalu untukmu. ♥
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXTERNAL LIBRARIES ==================== -->
+  <!-- Three.js & Vanta.js NET -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.net.min.js"></script>
+
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Rough Notation -->
+  <script src="https://unpkg.com/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Helper notifikasi non-blocking
+      let toastTimer = null;
+      function showToast(message) {
+        const banner = document.getElementById('toast-banner');
+        if (!banner) return;
+        banner.textContent = message;
+        banner.classList.remove('opacity-0', '-translate-y-3');
+        banner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.remove('opacity-100', 'translate-y-0');
+          banner.classList.add('opacity-0', '-translate-y-3');
+        }, 3200);
+      }
+
+      // ------------------------------------------------------------------
+      // 1. VANTA.JS NET BACKGROUND (WARNA MENYATU DENGAN BRAND PALETTE)
+      // ------------------------------------------------------------------
+      let vantaEffect = null;
+      function initVantaNet() {
+        const container = document.getElementById('vanta-bg');
+        if (!container || !window.VANTA || !window.VANTA.NET) return;
+
+        try {
+          if (vantaEffect && typeof vantaEffect.destroy === 'function') {
+            vantaEffect.destroy();
+          }
+          vantaEffect = window.VANTA.NET({
+            el: container,
+            THREE: window.THREE,
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.0,
+            minWidth: 200.0,
+            scale: 1.0,
+            scaleMobile: 1.0,
+            // Warna ikut brand: deep burgundy/rose net di atas latar gelap romantis
+            color: 0xf43f5e,
+            backgroundColor: 0x240712,
+            points: 11.0,
+            maxDistance: 22.0,
+            spacing: 17.0,
+            showDots: true,
+          });
+        } catch (err) {
+          console.warn('Vanta NET fallback aktif:', err);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 2. LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER INTEGRATION
+      // ------------------------------------------------------------------
+      let lenis = null;
+      function initLenisAndGsap() {
+        if (window.gsap && window.ScrollTrigger) {
+          gsap.registerPlugin(ScrollTrigger);
+        }
+
+        if (window.Lenis) {
+          lenis = new Lenis({
+            duration: 1.25,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            touchMultiplier: 1.5,
+          });
+
+          if (window.ScrollTrigger) {
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+              lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+          } else {
+            function raf(time) {
+              lenis.raf(time);
+              requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 3. ROUGH NOTATION + GSAP WORD-BY-WORD HEADING ANIMATION
+      // ------------------------------------------------------------------
+      function initHeroHighlight() {
+        const heroWord = document.getElementById('hero-highlight-word');
+        if (!heroWord || !window.RoughNotation) return;
+
+        try {
+          const annotation = window.RoughNotation.annotate(heroWord, {
+            type: 'highlight',
+            color: 'rgba(244, 63, 94, 0.58)',
+            animationDuration: 900,
+            padding: [2, 8],
+            multiline: true,
+          });
+          setTimeout(() => annotation.show(), 550);
+        } catch (err) {
+          console.warn('RoughNotation hero error:', err);
+        }
+      }
+
+      function initScrollHeadings() {
+        const headings = document.querySelectorAll('[data-gsap-heading]');
+        headings.forEach((heading) => {
+          if (heading.dataset.processed === 'true') return;
+          heading.dataset.processed = 'true';
+
+          const highlightWordsRaw = (heading.dataset.highlightWords || '')
+            .split(',')
+            .map((w) => w.trim().toLowerCase())
+            .filter(Boolean);
+          const highlightColor = heading.dataset.highlightColor || 'rgba(253, 164, 175, 0.55)';
+
+          // Pecah teks node menjadi span per kata tanpa merusak struktur
+          const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT, null);
+          const textNodes = [];
+          let currentNode;
+          while ((currentNode = walker.nextNode())) {
+            if (currentNode.nodeValue && currentNode.nodeValue.trim() !== '') {
+              textNodes.push(currentNode);
+            }
+          }
+
+          const wordSpans = [];
+          const wordsToAnnotate = [];
+
+          textNodes.forEach((node) => {
+            const parts = node.nodeValue.split(/(\s+)/);
+            const fragment = document.createDocumentFragment();
+
+            parts.forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                fragment.appendChild(document.createTextNode(part));
+              } else {
+                const wrapper = document.createElement('span');
+                wrapper.className = 'split-word-wrapper';
+
+                const wordEl = document.createElement('span');
+                wordEl.className = 'split-word';
+                wordEl.textContent = part;
+
+                const cleanWord = part.replace(/[.,!?;:"'()♥—-]/g, '').toLowerCase();
+                if (highlightWordsRaw.includes(cleanWord)) {
+                  wordsToAnnotate.push(wordEl);
+                }
+
+                wrapper.appendChild(wordEl);
+                fragment.appendChild(wrapper);
+                wordSpans.push(wordEl);
+              }
+            });
+
+            node.parentNode.replaceChild(fragment, node);
+          });
+
+          const triggerNotation = () => {
+            if (!window.RoughNotation || wordsToAnnotate.length === 0) return;
+            wordsToAnnotate.forEach((el, idx) => {
+              if (el.dataset.annotated) return;
+              el.dataset.annotated = 'true';
+              setTimeout(() => {
+                try {
+                  const note = window.RoughNotation.annotate(el, {
+                    type: 'highlight',
+                    color: highlightColor,
+                    animationDuration: 700,
+                    padding: [1, 5],
+                    multiline: false,
+                  });
+                  note.show();
+                } catch (e) {
+                  // abaikan jika elemen tersembunyi
+                }
+              }, idx * 180);
+            });
+          };
+
+          if (window.gsap && window.ScrollTrigger) {
+            gsap.set(wordSpans, { yPercent: 115, opacity: 0 });
+            gsap.to(wordSpans, {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.72,
+              stagger: 0.055,
+              ease: 'power3.out',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: heading,
+                start: 'top 86%',
+                once: true,
+                onEnter: triggerNotation,
+              },
+            });
+          } else {
+            wordSpans.forEach((el) => {
+              el.style.opacity = '1';
+              el.style.transform = 'none';
+            });
+            triggerNotation();
+          }
+        });
+      }
+
+      // ------------------------------------------------------------------
+      // 4. MOTION ENTRANCE OBSERVER UNTUK KARTU KENANGAN
+      // ------------------------------------------------------------------
+      let cardIntersectionObserver = null;
+      function setupMotionCards() {
+        const cards = document.querySelectorAll('.motion-card');
+        if (!cards.length) return;
+
+        if (!cardIntersectionObserver) {
+          cardIntersectionObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-in-view');
+                  cardIntersectionObserver.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.14, rootMargin: '0px 0px -30px 0px' }
+          );
+        }
+
+        cards.forEach((card, index) => {
+          card.classList.remove('is-in-view');
+          card.style.transitionDelay = `${Math.min(index * 70, 280)}ms`;
+          cardIntersectionObserver.observe(card);
+
+          // Jika sudah berada di dalam viewport saat dirender
+          const rect = card.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.94) {
+            setTimeout(() => {
+              card.classList.add('is-in-view');
+            }, Math.min(index * 70, 280));
+          }
+        });
+      }
+
+      // ------------------------------------------------------------------
+      // 5. PROCEDURAL ARTWORK & VIDEO ASSETS (TANPA LINK RUSAK)
+      // ------------------------------------------------------------------
+      function createRomanticPhotoDataUrl(opts) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 675;
+        const ctx = canvas.getContext('2d');
+
+        // Gradien latar romantis
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, opts.c1 || '#4c0519');
+        grad.addColorStop(0.55, opts.c2 || '#9f1239');
+        grad.addColorStop(1, opts.c3 || '#fda4af');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Cahaya bokeh lembut
+        for (let i = 0; i < 18; i++) {
+          const x = ((i * 197 + 80) % (canvas.width - 120)) + 60;
+          const y = ((i * 131 + 70) % (canvas.height - 120)) + 60;
+          const r = 24 + (i % 5) * 22;
+          const orb = ctx.createRadialGradient(x, y, 2, x, y, r);
+          orb.addColorStop(0, 'rgba(255, 241, 242, 0.34)');
+          orb.addColorStop(1, 'rgba(255, 241, 242, 0)');
+          ctx.fillStyle = orb;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Siluet / elemen dekoratif manis di tengah
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2 - 22);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 110, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hati romantis minimalis
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        const s = 42;
+        ctx.moveTo(0, s * 0.75);
+        ctx.bezierCurveTo(-s * 1.4, -s * 0.15, -s * 1.35, -s * 1.25, 0, -s * 0.45);
+        ctx.bezierCurveTo(s * 1.35, -s * 1.25, s * 1.4, -s * 0.15, 0, s * 0.75);
+        ctx.fill();
+        ctx.restore();
+
+        // Teks label di bawah
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.font = 'italic 600 34px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(opts.label || 'Momen Kita', canvas.width / 2, canvas.height - 92);
+
+        ctx.fillStyle = 'rgba(255, 228, 230, 0.82)';
+        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(opts.sublabel || 'Ganti dengan foto asli lewat tombol Tambah Kenangan', canvas.width / 2, canvas.height - 56);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // Membuat video pendek lokal berbasis Canvas + MediaRecorder jika didukung browser
+      async function createProceduralRomanticVideoUrl(titleText) {
+        if (typeof MediaRecorder === 'undefined') return null;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        const stream = canvas.captureStream(24);
+
+        const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const chosenMime = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m));
+        if (!chosenMime) return null;
+
+        return new Promise((resolve) => {
+          try {
+            const recorder = new MediaRecorder(stream, { mimeType: chosenMime });
+            const chunks = [];
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+            recorder.onstop = () => {
+              const blob = new Blob(chunks, { type: chosenMime });
+              resolve(URL.createObjectURL(blob));
+            };
+
+            recorder.start();
+            const startTime = performance.now();
+            const durationMs = 2600;
+
+            function drawFrame(now) {
+              const elapsed = now - startTime;
+              const progress = Math.min(elapsed / durationMs, 1);
+
+              const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+              bgGrad.addColorStop(0, '#3b0718');
+              bgGrad.addColorStop(0.5, '#9f1239');
+              bgGrad.addColorStop(1, '#fb7185');
+              ctx.fillStyle = bgGrad;
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              // Gelombang cahaya bergerak
+              for (let i = 0; i < 12; i++) {
+                const angle = progress * Math.PI * 2 + i * 0.52;
+                const x = canvas.width / 2 + Math.cos(angle) * (120 + i * 10);
+                const y = canvas.height / 2 + Math.sin(angle * 1.3) * (75 + i * 6);
+                const radius = 14 + Math.sin(progress * Math.PI * 4 + i) * 6;
+                ctx.fillStyle = 'rgba(255, 241, 242, 0.35)';
+                ctx.beginPath();
+                ctx.arc(x, y, Math.max(4, radius), 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              // Denyut hati lembut
+              const pulse = 1 + Math.sin(progress * Math.PI * 4) * 0.12;
+              ctx.save();
+              ctx.translate(canvas.width / 2, canvas.height / 2 - 25);
+              ctx.scale(pulse, pulse);
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+              ctx.beginPath();
+              const s = 38;
+              ctx.moveTo(0, s * 0.75);
+              ctx.bezierCurveTo(-s * 1.4, -s * 0.15, -s * 1.35, -s * 1.25, 0, -s * 0.45);
+              ctx.bezierCurveTo(s * 1.35, -s * 1.25, s * 1.4, -s * 0.15, 0, s * 0.75);
+              ctx.fill();
+              ctx.restore();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'italic 600 30px "Cormorant Garamond", Georgia, serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(titleText || 'Cuplikan Kenangan', canvas.width / 2, canvas.height - 82);
+
+              ctx.fillStyle = 'rgba(255, 228, 230, 0.85)';
+              ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+              ctx.fillText('Pratinjau video • Unggah file .mp4 / .webm milikmu kapan saja', canvas.width / 2, canvas.height - 48);
+
+              if (progress < 1) {
+                requestAnimationFrame(drawFrame);
+              } else {
+                recorder.stop();
+              }
+            }
+
+            requestAnimationFrame(drawFrame);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      // ------------------------------------------------------------------
+      // 6. DATA KENANGAN & RENDER GALERI
+      // ------------------------------------------------------------------
+      const initialMemories = [
+        {
+          id: 'mem-1',
+          type: 'photo',
+          title: 'Senja Pertama di Sudut Kota',
+          date: '12 Oktober 2025',
+          caption: 'Langitnya pelan-pelan berubah jingga keunguan, dan obrolan kita mengalir tanpa terasa waktu sudah malam.',
+          src: createRomanticPhotoDataUrl({
+            c1: '#3b0718',
+            c2: '#be123c',
+            c3: '#fda4af',
+            label: 'Senja Pertama Kita',
+            sublabel: 'Sudut Kota • Momen Penuh Hangat',
+          }),
+        },
+        {
+          id: 'mem-2',
+          type: 'video',
+          title: 'Cuplikan Langkah & Tawa Kecil',
+          date: '03 Januari 2026',
+          caption: 'Potongan video kecil yang selalu bikin senyum sendiri tiap kali diputar ulang. Ada banyak cerita di baliknya.',
+          src: null, // Diisi otomatis dengan video procedural jika didukung, atau poster foto
+          poster: createRomanticPhotoDataUrl({
+            c1: '#4c0519',
+            c2: '#9f1239',
+            c3: '#f43f5e',
+            label: 'Video Kenangan Kita',
+            sublabel: 'Klik untuk memutar cuplikan',
+          }),
+        },
+        {
+          id: 'mem-3',
+          type: 'photo',
+          title: 'Kopi Hangat & Rencana Liburan',
+          date: '14 Februari 2026',
+          caption: 'Dua cangkir hangat, catatan kecil di buku, dan daftar tempat impian yang pelan-pelan ingin kita datangi.',
+          src: createRomanticPhotoDataUrl({
+            c1: '#2a0814',
+            c2: '#881337',
+            c3: '#fb7185',
+            label: 'Kopi & Rencana Kita',
+            sublabel: 'Obrolan Panjang • Hari Spesial',
+          }),
+        },
+        {
+          id: 'mem-4',
+          type: 'photo',
+          title: 'Pulang dengan Hati Tenang',
+          date: '29 Mei 2026',
+          caption: 'Tidak selalu harus ke tempat mewah; duduk sebentar mendengarkan lagu yang sama saja sudah cukup.',
+          src: createRomanticPhotoDataUrl({
+            c1: '#450a20',
+            c2: '#be185d',
+            c3: '#fecdd3',
+            label: 'Tenang Bersamamu',
+            sublabel: 'Momen Sederhana yang Berarti',
+          }),
+        },
+        {
+          id: 'mem-5',
+          type: 'video',
+          title: 'Kilas Balik Perjalanan Kita',
+          date: '18 Agustus 2026',
+          caption: 'Sebuah cuplikan singkat untuk mengingatkan bahwa setiap langkah kecil kita punya makna tersendiri.',
+          src: null,
+          poster: createRomanticPhotoDataUrl({
+            c1: '#310516',
+            c2: '#9d174d',
+            c3: '#fda4af',
+            label: 'Kilas Balik Kita',
+            sublabel: 'Klik untuk membuka pratinjau',
+          }),
+        },
+        {
+          id: 'mem-6',
+          type: 'photo',
+          title: 'Untuk Babak Berikutnya',
+          date: 'Hari Ini',
+          caption: 'Ruang ini akan terus bertambah isinya seiring bertambahnya cerita kita berdua.',
+          src: createRomanticPhotoDataUrl({
+            c1: '#3b0718',
+            c2: '#be123c',
+            c3: '#fecdd3',
+            label: 'Cerita Berlanjut',
+            sublabel: 'Selalu Ada Halaman Baru',
+          }),
+        },
+      ];
+
+      let memories = [...initialMemories];
+      let activeFilter = 'all';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderMemoriesGrid() {
+        const grid = document.getElementById('memories-grid');
+        if (!grid) return;
+
+        const filtered = memories.filter((item) => {
+          if (activeFilter === 'all') return true;
+          return item.type === activeFilter;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full rounded-3xl border border-dashed border-rose-300 bg-white/80 p-10 text-center">
+              <p class="font-serif text-2xl text-[var(--brand-text)] mb-2">Belum ada kenangan pada kategori ini</p>
+              <p class="text-sm text-[var(--brand-muted)] mb-4">Klik "+ Tambah Kenangan" untuk memasukkan foto atau video pertama Anda.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((item) => {
+            const isVideo = item.type === 'video';
+            const badgeText = isVideo ? '▶ Video' : '📷 Foto';
+            const mediaPreviewHtml = isVideo
+              ? item.src
+                ? `<video
+                     src="${escapeHtml(item.src)}"
+                     poster="${escapeHtml(item.poster || '')}"
+                     muted
+                     loop
+                     playsinline
+                     preload="metadata"
+                     class="w-full h-60 object-cover transition duration-500 group-hover:scale-105"
+                   ></video>`
+                : `<img
+                     src="${escapeHtml(item.poster || '')}"
+                     alt="${escapeHtml(item.title)}"
+                     class="w-full h-60 object-cover transition duration-500 group-hover:scale-105"
+                   />`
+              : `<img
+                   src="${escapeHtml(item.src || item.poster || '')}"
+                   alt="${escapeHtml(item.title)}"
+                   class="w-full h-60 object-cover transition duration-500 group-hover:scale-105"
+                 />`;
+
+            return `
+              <article
+                data-memory-id="${escapeHtml(item.id)}"
+                class="motion-card group rounded-3xl bg-[var(--brand-surface)] border border-[var(--brand-border)] overflow-hidden shadow-sm flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <div class="relative overflow-hidden bg-rose-950">
+                    ${mediaPreviewHtml}
+                    <span class="absolute top-3.5 left-3.5 rounded-full bg-black/55 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1">
+                      ${badgeText}
+                    </span>
+                    <span class="absolute bottom-3.5 right-3.5 rounded-full bg-white/90 text-rose-950 text-xs font-semibold px-3 py-1 opacity-0 group-hover:opacity-100 transition">
+                      Lihat Penuh ↗
+                    </span>
+                  </div>
+
+                  <div class="p-5 sm:p-6">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)] mb-1.5">
+                      ${escapeHtml(item.date || 'Momen Spesial')}
+                    </p>
+                    <h3 class="font-serif text-2xl font-semibold text-[var(--brand-text)] mb-2 leading-snug">
+                      ${escapeHtml(item.title)}
+                    </h3>
+                    <p class="text-sm text-[var(--brand-muted)] leading-relaxed line-clamp-3">
+                      ${escapeHtml(item.caption)}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="px-5 sm:px-6 pb-5 pt-2 flex items-center justify-between text-xs font-semibold text-[var(--brand-secondary)]">
+                  <span>Buka kenangan</span>
+                  <span class="group-hover:translate-x-1 transition-transform">→</span>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Pasang event klik & hover preview video pada kartu
+        grid.querySelectorAll('article[data-memory-id]').forEach((card) => {
+          const id = card.dataset.memoryId;
+          const memoryItem = memories.find((m) => m.id === id);
+          if (!memoryItem) return;
+
+          const vid = card.querySelector('video');
+          if (vid) {
+            card.addEventListener('mouseenter', () => {
+              vid.play().catch(() => {});
+            });
+            card.addEventListener('mouseleave', () => {
+              vid.pause();
+              vid.currentTime = 0;
+            });
+          }
+
+          card.addEventListener('click', () => openLightbox(memoryItem));
+        });
+
+        setupMotionCards();
+      }
+
+      // Generate video lokal di latar belakang agar kartu video langsung hidup
+      async function hydrateProceduralVideos() {
+        for (const item of memories) {
+          if (item.type === 'video' && !item.src) {
+            const generatedUrl = await createProceduralRomanticVideoUrl(item.title);
+            if (generatedUrl) {
+              item.src = generatedUrl;
+              renderMemoriesGrid();
+            }
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 7. BACKGROUND MUSIC PLAYER (WEB AUDIO SYNTH + FILE/URL AUDIO)
+      // ------------------------------------------------------------------
+      const musicController = (function () {
+        let isPlaying = false;
+        let volume = 0.45;
+        let mode = 'synth'; // 'synth' | 'audio'
+        let trackLabel = 'Senandung Senja (Synth)';
+
+        // Web Audio API romantic ambient progression (Cmaj7 -> Am7 -> Fmaj7 -> G6)
+        let audioCtx = null;
+        let masterGain = null;
+        let synthInterval = null;
+        let stepIndex = 0;
+
+        const chords = [
+          [261.63, 329.63, 392.0, 493.88], // Cmaj7
+          [220.0, 261.63, 329.63, 392.0],  // Am7
+          [174.61, 220.0, 261.63, 349.23], // Fmaj7
+          [196.0, 246.94, 293.66, 329.63], // Em7 / G6 warm
+        ];
+
+        const htmlAudio = new Audio();
+        htmlAudio.loop = true;
+        htmlAudio.volume = volume;
+
+        function ensureAudioContext() {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            audioCtx = new AudioContextClass();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = volume * 0.25;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playWarmChord(freqs) {
+          const ctx = ensureAudioContext();
+          if (!ctx || !masterGain || !isPlaying || mode !== 'synth') return;
+
+          const now = ctx.currentTime;
+          freqs.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const noteGain = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(950, now);
+
+            noteGain.gain.setValueAtTime(0.0001, now);
+            noteGain.gain.exponentialRampToValueAtTime(0.18 / freqs.length, now + 0.65);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+            osc.connect(filter);
+            filter.connect(noteGain);
+            noteGain.connect(masterGain);
+
+            osc.start(now + idx * 0.08);
+            osc.stop(now + 3.5);
+          });
+        }
+
+        function startSynthLoop() {
+          stopSynthLoop();
+          playWarmChord(chords[stepIndex % chords.length]);
+          stepIndex++;
+          synthInterval = setInterval(() => {
+            if (!isPlaying || mode !== 'synth') return;
+            playWarmChord(chords[stepIndex % chords.length]);
+            stepIndex++;
+          }, 3200);
+        }
+
+        function stopSynthLoop() {
+          if (synthInterval) {
+            clearInterval(synthInterval);
+            synthInterval = null;
+          }
+        }
+
+        function syncUI() {
+          const btn = document.getElementById('toggle-music-btn');
+          const label = document.getElementById('music-btn-label');
+          const statusText = document.getElementById('music-status-text');
+          const trackTitleEl = document.getElementById('music-track-title');
+          const eqEl = document.getElementById('music-eq');
+          const heroBtnText = document.getElementById('hero-music-status');
+
+          if (btn) btn.setAttribute('aria-pressed', String(isPlaying));
+          if (label) label.textContent = isPlaying ? 'Jeda Musik' : 'Putar Musik';
+          if (statusText) statusText.textContent = isPlaying ? 'Sedang diputar...' : 'Klik untuk mulai memutar';
+          if (trackTitleEl) trackTitleEl.textContent = trackLabel;
+          if (eqEl) eqEl.classList.toggle('is-playing', isPlaying);
+          if (heroBtnText) heroBtnText.textContent = isPlaying ? 'Musik: On ♪' : 'Musik: Off';
+        }
+
+        async function play() {
+          isPlaying = true;
+          if (mode === 'synth') {
+            ensureAudioContext();
+            startSynthLoop();
+            syncUI();
+            return true;
+          } else {
+            try {
+              htmlAudio.volume = volume;
+              await htmlAudio.play();
+              syncUI();
+              return true;
+            } catch (err) {
+              // Jika audio eksternal/lokal gagal, kembali ke synth bawaan agar tetap bersuara
+              mode = 'synth';
+              trackLabel = 'Senandung Senja (Synth)';
+              ensureAudioContext();
+              startSynthLoop();
+              syncUI();
+              showToast('Audio kustom tidak dapat diputar; beralih ke synth bawaan.');
+              return true;
+            }
+          }
+        }
+
+        function pause() {
+          isPlaying = false;
+          stopSynthLoop();
+          if (!htmlAudio.paused) {
+            htmlAudio.pause();
+          }
+          syncUI();
+        }
+
+        async function toggle() {
+          if (isPlaying) {
+            pause();
+          } else {
+            await play();
+          }
+        }
+
+        function setVolume(val0to100) {
+          volume = Math.max(0, Math.min(1, Number(val0to100) / 100));
+          htmlAudio.volume = volume;
+          if (masterGain && audioCtx) {
+            masterGain.gain.setTargetAtTime(volume * 0.25, audioCtx.currentTime, 0.05);
+          }
+        }
+
+        function useBuiltInSynth() {
+          htmlAudio.pause();
+          mode = 'synth';
+          trackLabel = 'Senandung Senja (Synth)';
+          if (isPlaying) {
+            startSynthLoop();
+          }
+          syncUI();
+          showToast('Menggunakan musik synth romantis bawaan.');
+        }
+
+        async function setCustomAudioSrc(srcUrl, customName) {
+          stopSynthLoop();
+          mode = 'audio';
+          htmlAudio.src = srcUrl;
+          htmlAudio.volume = volume;
+          trackLabel = customName || 'Lagu Pilihan Kamu';
+          isPlaying = true;
+          try {
+            await htmlAudio.play();
+            showToast(`Memutar: ${trackLabel}`);
+          } catch (err) {
+            showToast('Klik "Putar Musik" untuk memulai lagu pilihan.');
+          }
+          syncUI();
+        }
+
+        // Coba memulai musik lembut saat interaksi pertama pengguna di halaman
+        function armFirstInteractionAutoplay() {
+          const handler = async () => {
+            window.removeEventListener('pointerdown', handler);
+            window.removeEventListener('keydown', handler);
+            if (!isPlaying) {
+              await play();
+            }
+          };
+          window.addEventListener('pointerdown', handler, { once: true });
+          window.addEventListener('keydown', handler, { once: true });
+        }
+
+        syncUI();
+        return {
+          toggle,
+          play,
+          pause,
+          setVolume,
+          useBuiltInSynth,
+          setCustomAudioSrc,
+          armFirstInteractionAutoplay,
+        };
+      })();
+
+      // ------------------------------------------------------------------
+      // 8. MODALS & UI INTERACTIONS
+      // ------------------------------------------------------------------
+      function openModal(el) {
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        if (lenis) lenis.stop();
+      }
+
+      function closeModal(el) {
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        if (lenis) lenis.start();
+      }
+
+      function openLightbox(item) {
+        const modal = document.getElementById('lightbox-modal');
+        const titleEl = document.getElementById('lightbox-title');
+        const dateEl = document.getElementById('lightbox-date');
+        const captionEl = document.getElementById('lightbox-caption');
+        const container = document.getElementById('lightbox-media-container');
+        if (!modal || !container) return;
+
+        titleEl.textContent = item.title || 'Kenangan';
+        dateEl.textContent = item.date || 'Momen Spesial';
+        captionEl.textContent = item.caption || '';
+
+        if (item.type === 'video' && item.src) {
+          container.innerHTML = `
+            <video
+              src="${escapeHtml(item.src)}"
+              poster="${escapeHtml(item.poster || '')}"
+              controls
+              autoplay
+              playsinline
+              class="w-full max-h-[60vh] object-contain"
+            ></video>
+          `;
+        } else {
+          const imgSrc = item.src || item.poster || '';
+          container.innerHTML = `
+            <img
+              src="${escapeHtml(imgSrc)}"
+              alt="${escapeHtml(item.title)}"
+              class="w-full max-h-[60vh] object-contain"
+            />
+          `;
+        }
+
+        openModal(modal);
+      }
+
+      function bindEvents() {
+        // Kontrol musik
+        document.getElementById('toggle-music-btn')?.addEventListener('click', () => musicController.toggle());
+        document.getElementById('hero-music-quick-btn')?.addEventListener('click', () => musicController.toggle());
+        document.getElementById('music-volume')?.addEventListener('input', (e) => {
+          musicController.setVolume(e.target.value);
+        });
+
+        // Pengaturan musik modal
+        const musicModal = document.getElementById('music-settings-modal');
+        document.getElementById('open-music-settings-btn')?.addEventListener('click', () => openModal(musicModal));
+        document.getElementById('close-music-settings-btn')?.addEventListener('click', () => closeModal(musicModal));
+        document.getElementById('use-built-in-synth-btn')?.addEventListener('click', () => {
+          musicController.useBuiltInSynth();
+          closeModal(musicModal);
+        });
+        document.getElementById('custom-audio-file')?.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const objectUrl = URL.createObjectURL(file);
+          await musicController.setCustomAudioSrc(objectUrl, file.name);
+          closeModal(musicModal);
+        });
+        document.getElementById('apply-audio-url-btn')?.addEventListener('click', async () => {
+          const input = document.getElementById('custom-audio-url');
+          const url = input && input.value.trim();
+          if (!url) {
+            showToast('Masukkan tautan audio terlebih dahulu.');
+            return;
+          }
+          await musicController.setCustomAudioSrc(url, 'Audio dari Tautan');
+          closeModal(musicModal);
+        });
+
+        // Lightbox modal
+        const lightboxModal = document.getElementById('lightbox-modal');
+        document.getElementById('close-lightbox-btn')?.addEventListener('click', () => {
+          const vid = lightboxModal.querySelector('video');
+          if (vid) vid.pause();
+          closeModal(lightboxModal);
+        });
+        lightboxModal?.addEventListener('click', (e) => {
+          if (e.target === lightboxModal) {
+            const vid = lightboxModal.querySelector('video');
+            if (vid) vid.pause();
+            closeModal(lightboxModal);
+          }
+        });
+
+        // Surat cinta modal
+        const letterModal = document.getElementById('love-letter-modal');
+        document.getElementById('open-love-letter-btn')?.addEventListener('click', () => openModal(letterModal));
+        document.getElementById('open-love-letter-section-btn')?.addEventListener('click', () => openModal(letterModal));
+        document.getElementById('close-love-letter-btn')?.addEventListener('click', () => closeModal(letterModal));
+        letterModal?.addEventListener('click', (e) => {
+          if (e.target === letterModal) closeModal(letterModal);
+        });
+
+        // Tambah kenangan modal
+        const addMemoryModal = document.getElementById('add-memory-modal');
+        const openAddForm = () => openModal(addMemoryModal);
+        document.getElementById('open-add-memory-btn')?.addEventListener('click', openAddForm);
+        document.getElementById('open-add-memory-hero-btn')?.addEventListener('click', openAddForm);
+        document.getElementById('close-add-memory-btn')?.addEventListener('click', () => closeModal(addMemoryModal));
+        document.getElementById('cancel-add-memory-btn')?.addEventListener('click', () => closeModal(addMemoryModal));
+        addMemoryModal?.addEventListener('click', (e) => {
+          if (e.target === addMemoryModal) closeModal(addMemoryModal);
+        });
+
+        document.getElementById('add-memory-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('memory-title-input').value.trim();
+          const type = document.getElementById('memory-type-input').value;
+          const date = document.getElementById('memory-date-input').value.trim() || 'Momen Terbaru';
+          const caption = document.getElementById('memory-caption-input').value.trim();
+          const fileInput = document.getElementById('memory-file-input');
+          const urlInput = document.getElementById('memory-url-input').value.trim();
+
+          if (!title || !caption) return;
+
+          let mediaSrc = null;
+          const file = fileInput && fileInput.files && fileInput.files[0];
+          if (file) {
+            mediaSrc = URL.createObjectURL(file);
+          } else if (urlInput) {
+            mediaSrc = urlInput;
+          } else if (type === 'photo') {
+            mediaSrc = createRomanticPhotoDataUrl({
+              c1: '#3b0718',
+              c2: '#be123c',
+              c3: '#fda4af',
+              label: title,
+              sublabel: date,
+            });
+          }
+
+          const newItem = {
+            id: `mem-${Date.now()}`,
+            type,
+            title,
+            date,
+            caption,
+            src: mediaSrc,
+            poster: createRomanticPhotoDataUrl({
+              c1: '#4c0519',
+              c2: '#9f1239',
+              c3: '#fb7185',
+              label: title,
+              sublabel: date,
+            }),
+          };
+
+          memories = [newItem, ...memories];
+          renderMemoriesGrid();
+          e.target.reset();
+          closeModal(addMemoryModal);
+          showToast('Kenangan baru berhasil ditambahkan ke galeri!');
+        });
+
+        // Filter kategori galeri
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter || 'all';
+            document.querySelectorAll('.filter-btn').forEach((b) => {
+              const active = b.dataset.filter === activeFilter;
+              b.className = active
+                ? 'filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold bg-[var(--brand-primary)] text-white transition cursor-pointer'
+                : 'filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--brand-muted)] hover:text-[var(--brand-text)] transition cursor-pointer';
+            });
+            renderMemoriesGrid();
+          });
+        });
+
+        // Toggle panduan VS Code & GitHub
+        const guideBtn = document.getElementById('toggle-dev-guide-btn');
+        const guideContent = document.getElementById('dev-guide-content');
+        guideBtn?.addEventListener('click', () => {
+          if (!guideContent) return;
+          const isHidden = guideContent.classList.toggle('hidden');
+          guideBtn.setAttribute('aria-expanded', String(!isHidden));
+          if (!isHidden && window.ScrollTrigger) {
+            ScrollTrigger.refresh();
+          }
+        });
+
+        // Tutup modal dengan tombol Escape
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            [lightboxModal, addMemoryModal, musicModal, letterModal].forEach((m) => {
+              if (m && !m.classList.contains('hidden')) {
+                const v = m.querySelector('video');
+                if (v) v.pause();
+                closeModal(m);
+              }
+            });
+          }
+        });
+      }
+
+      // ------------------------------------------------------------------
+      // 9. INITIALIZATION ON WINDOW LOAD
+      // ------------------------------------------------------------------
+      window.addEventListener('load', () => {
+        initVantaNet();
+        initLenisAndGsap();
+        initHeroHighlight();
+        initScrollHeadings();
+        bindEvents();
+        renderMemoriesGrid();
+        hydrateProceduralVideos();
+        musicController.armFirstInteractionAutoplay();
+
+        if (window.ScrollTrigger) {
+          setTimeout(() => ScrollTrigger.refresh(), 250);
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (vantaEffect && typeof vantaEffect.destroy === 'function') {
+          vantaEffect.destroy();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
